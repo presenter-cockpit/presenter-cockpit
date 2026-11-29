@@ -76,9 +76,6 @@ import it.presenter.app.doc.DocSource
 import it.presenter.app.doc.PresenterDocument
 import it.presenter.app.session.PageRef
 import it.presenter.app.session.PresenterSession
-import it.presenter.app.tabs.EditorTab
-import it.presenter.app.tabs.LinkStatus
-import it.presenter.app.tabs.TerminalTab
 import it.presenter.app.tabs.WorkTab
 import it.presenter.app.workspace.Workspace
 
@@ -125,12 +122,8 @@ fun TopBar(
                                 is PresenterDocument -> DocTab(tab, selected = tab === doc && session.activeWork == null, onClick = { session.switchTo(tab) }, onClose = { onClose(tab) })
                                 is WorkTab -> WorkTabChip(
                                     tab, selected = tab === session.activeWork, showMachine = showMachine, onClick = { session.showWork(tab) },
-                                    // Unsaved code or running shell: ask first (dialog in MainActivity).
-                                    onClose = {
-                                        val ask = (tab is EditorTab && tab.hasUnsaved) ||
-                                            (tab is TerminalTab && tab.status == LinkStatus.Connected)
-                                        if (ask) session.closingWork = tab else session.closeWork(tab, discard = true)
-                                    },
+                                    // IDE and terminal ask first (dialog in MainActivity).
+                                    onClose = { session.requestCloseWork(tab) },
                                 )
                             }
                         }

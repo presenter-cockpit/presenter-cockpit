@@ -559,8 +559,16 @@ class PresenterSession(context: Context) {
         notify(Change.PAGE)
     }
 
-    /** Code tab with unsaved changes being closed (confirmation dialog), or null. */
+    /** IDE or terminal tab the user is closing, waiting for the confirmation dialog; or null. */
     var closingWork by mutableStateOf<WorkTab?>(null)
+
+    /**
+     * The user closes [tab] from the bar. IDE and terminal always ask first (user's request): their folders,
+     * shell and connection are not one tap away like a PDF. A web page closes at once.
+     */
+    fun requestCloseWork(tab: WorkTab) {
+        if (tab is EditorTab || tab is TerminalTab) closingWork = tab else closeWork(tab, discard = true)
+    }
 
     /**
      * Closes the tab; [discard]: closed by the user, it will not come back with a workspace. If it was in

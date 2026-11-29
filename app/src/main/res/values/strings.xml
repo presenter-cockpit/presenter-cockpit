@@ -355,6 +355,8 @@
     <string name="servers_delete_confirm">Delete the server “%1$s”? Its tabs stay open until you close them.</string>
     <string name="terminal_close_title">Close “%1$s”?</string>
     <string name="terminal_close_text">The shell and the programs running in it are terminated.</string>
+    <string name="terminal_close_idle_text">The shell is not running: only the tab is closed.</string>
+    <string name="code_close_text">The folder and its files are closed. You can open them again with +.</string>
     <string name="handwriting_changed">The strokes changed meanwhile: select them again to convert them</string>
     <string name="remote_password_remember">Remember the password (unlocked with the fingerprint)</string>
     <string name="remote_password_saved">A password is saved for this server</string>

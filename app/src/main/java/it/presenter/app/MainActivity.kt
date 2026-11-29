@@ -543,7 +543,7 @@ class MainActivity : FragmentActivity() {
         }
         when (val tab = session.closingWork) {
             // It closes only if saving succeeds.
-            is EditorTab -> UnsavedDialog(
+            is EditorTab -> if (tab.hasUnsaved) UnsavedDialog(
                 stringResource(R.string.code_unsaved_title),
                 stringResource(R.string.code_unsaved_close, tab.title),
                 onSave = {
@@ -551,15 +551,25 @@ class MainActivity : FragmentActivity() {
                 },
                 onDiscard = { session.closeWork(tab, discard = true) },
                 onDismiss = { session.closingWork = null },
-            )
-            // Closing a running terminal terminates the shell and the programs in it (no tmux).
-            is TerminalTab -> ConfirmDialog(
+            ) else ConfirmDialog(
                 stringResource(R.string.terminal_close_title, tab.title),
-                stringResource(R.string.terminal_close_text),
+                stringResource(R.string.code_close_text),
                 stringResource(R.string.action_close),
                 onConfirm = { session.closeWork(tab, discard = true) },
                 onDismiss = { session.closingWork = null },
             )
+            // A running shell is terminated with the programs in it (red); otherwise only the tab goes away.
+            is TerminalTab -> {
+                val running = tab.status == LinkStatus.Connected
+                ConfirmDialog(
+                    stringResource(R.string.terminal_close_title, tab.title),
+                    stringResource(if (running) R.string.terminal_close_text else R.string.terminal_close_idle_text),
+                    stringResource(R.string.action_close),
+                    onConfirm = { session.closeWork(tab, discard = true) },
+                    onDismiss = { session.closingWork = null },
+                    danger = running,
+                )
+            }
             else -> Unit
         }
         // External link of the PDF: opens only after confirmation (you may leave the app).

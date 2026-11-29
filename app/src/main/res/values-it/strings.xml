@@ -354,6 +354,8 @@
     <string name="servers_delete_confirm">Eliminare il server «%1$s»? Le sue schede restano aperte finché non le chiudi.</string>
     <string name="terminal_close_title">Chiudere «%1$s»?</string>
     <string name="terminal_close_text">La shell e i programmi che ci girano vengono terminati.</string>
+    <string name="terminal_close_idle_text">La shell non è attiva: si chiude solo la scheda.</string>
+    <string name="code_close_text">La cartella e i suoi file si chiudono. Puoi riaprirli con +.</string>
     <string name="handwriting_changed">Nel frattempo i tratti sono cambiati: selezionali di nuovo per convertirli</string>
     <string name="remote_password_remember">Ricorda la password (sbloccata con l\'impronta)</string>
     <string name="remote_password_saved">Per questo server c\'è una password salvata</string>
