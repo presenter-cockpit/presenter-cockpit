@@ -784,7 +784,9 @@ class PresenterSession(context: Context) {
     }
 
     init {
-        timerTick.run()
+        // Posted, not run here: with an end saved from before, the tick notifies a change, and that reads
+        // properties declared further down, not yet initialized while the session is being built.
+        timerHandler.post(timerTick)
     }
 
     /** Stopwatch only, without an end time: the elapsed time from now. */
