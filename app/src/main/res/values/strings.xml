@@ -501,7 +501,7 @@
     <string name="remote_doc_why_key_invalid">the app key must be regenerated in the settings</string>
     <string name="remote_doc_why_host_key">the server key has changed</string>
     <string name="remote_doc_why_no_server">server no longer saved</string>
-    <string name="remote_doc_password_hint">The password of “%1$s” is needed: enter it in an IDE or a terminal on that server, then tap the icon again</string>
+    <string name="remote_doc_password_hint">The password of “%1$s” is needed: enter it in the bar above the page</string>
     <string name="remote_doc_offline">Not connected to “%1$s”: you are working on the tablet copy (%2$s)</string>
     <string name="remote_doc_offline_usage">Tap: try connecting again</string>
     <string name="code_pdf_open_tab">Open in a tab: tap to switch to it</string>

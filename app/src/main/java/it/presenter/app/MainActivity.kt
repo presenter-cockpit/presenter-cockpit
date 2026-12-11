@@ -86,7 +86,6 @@ import it.presenter.app.projector.AudienceActivity
 import it.presenter.app.projector.PrivateStart
 import it.presenter.app.projector.ProjectorController
 import it.presenter.app.projector.keepScreenOn
-import it.presenter.app.remote.RemoteDocLinks
 import it.presenter.app.remote.SavedPasswords
 import it.presenter.app.remote.ServerProfile
 import it.presenter.app.remote.SshKeys
@@ -118,6 +117,7 @@ import it.presenter.app.ui.PresenterTheme
 import it.presenter.app.ui.PreviewArea
 import it.presenter.app.ui.PrivateStartPreview
 import it.presenter.app.ui.RemoteAuth
+import it.presenter.app.ui.RemoteDocBanner
 import it.presenter.app.ui.SelectionBar
 import it.presenter.app.ui.SettingsScreen
 import it.presenter.app.ui.SharePreview
@@ -365,6 +365,10 @@ class MainActivity : FragmentActivity() {
                             onReconnect = ::reconnect,
                             onOpenWorkspace = flows::requestWorkspace,
                         )
+                        // Remote PDF in front without its server: the connection bar of the remote IDE and terminal tabs.
+                        (session.current?.takeIf { session.activeWork == null }?.source as? DocSource.Remote)?.let { src ->
+                            RemoteDocBanner(src, remoteAuth, retry = { retryRemoteDoc(src) })
+                        }
                         Box(Modifier.weight(1f).fillMaxWidth()) {
                             AndroidView(factory = { PresenterCanvas(it, session).also { c -> canvasView = c } }, modifier = Modifier.fillMaxSize())
                             // Code, terminal or browser tab: covers the page (which stays ready underneath).
@@ -690,16 +694,13 @@ class MainActivity : FragmentActivity() {
      */
     private fun reconnect(doc: PresenterDocument) {
         val src = doc.source as? DocSource.Remote ?: return
-        fun retry() {
-            src.retrySoon()
-            flows.checkDisk()
-        }
+        fun retry() = retryRemoteDoc(src)
         val server = src.server
         when (src.offline) {
             DocSource.Offline.KEY_LOCKED -> unlockSshKey(::retry)
             DocSource.Offline.PASSWORD_LOCKED -> if (server != null) {
                 unlockSavedPassword(server, then = { pw ->
-                    RemoteDocLinks.files(src.serverId)?.link?.usePassword(pw, fromStore = true)
+                    src.usePassword(pw, fromStore = true)
                     retry()
                 }, gone = ::retry)
             }
@@ -709,6 +710,12 @@ class MainActivity : FragmentActivity() {
             }
             else -> retry()
         }
+    }
+
+    /** Remote PDF: tries its server again at once. */
+    private fun retryRemoteDoc(src: DocSource.Remote) {
+        src.retrySoon()
+        flows.checkDisk()
     }
 
     override fun onStart() {

@@ -236,7 +236,7 @@ fun WorkTabContent(session: PresenterSession, tab: WorkTab, auth: RemoteAuth) {
 
 /** Connection state at the top of the tab: waiting, fingerprint, password, server key changed. */
 @Composable
-private fun LinkBanner(
+internal fun LinkBanner(
     status: LinkStatus,
     server: ServerProfile,
     auth: RemoteAuth,

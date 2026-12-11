@@ -21,6 +21,7 @@ import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
 import java.security.MessageDigest
+import java.util.concurrent.atomic.AtomicInteger
 
 /** Where a PDF comes from and where it is written back when saved. */
 sealed interface DocSource {
@@ -216,7 +217,28 @@ sealed interface DocSource {
             nextTry = 0L
         }
 
+        // Created at first use, like [offlineState].
+        private val attemptsState by lazy { MainState(0) }
+        private val busyState by lazy { MainState(false) }
+        private val busy = AtomicInteger()
+        private val failed = AtomicInteger()
+
+        /** Failed attempts so far: it changes at every failure, also when the reason stays the same (wrong password). */
+        val failures: Int get() = attemptsState.value
+
+        /** An operation on the server is in progress (the tab's bar shows that it is connecting). */
+        val connecting: Boolean get() = busyState.value
+
+        /** Password given in the tab's bar or unlocked with the fingerprint: used at the next attempt, at once. */
+        fun usePassword(password: String, fromStore: Boolean = false, saveBlob: String? = null) {
+            RemoteDocLinks.files(serverId)?.link?.usePassword(password, fromStore, saveBlob)
+            retrySoon()
+        }
+
         val server: ServerProfile? get() = RemoteDocLinks.server(serverId)
+
+        /** Connection to the server shared by its PDFs, if already created. */
+        val link: SshLink? get() = RemoteDocLinks.linkIfAny(serverId)
 
         private fun online() {
             nextTry = 0L
@@ -226,13 +248,23 @@ sealed interface DocSource {
         private fun offline(reason: Offline) {
             nextTry = System.currentTimeMillis() + RETRY_MS
             offlineState.post(reason)
+            attemptsState.post(failed.incrementAndGet())
         }
 
         /**
          * Runs [block] on the server; connection failures (login, network, session dropped) become
          * [Unreachable] and the [offline] state; file errors (missing, permissions) pass through as they are.
          */
-        private fun <T> remote(block: (RemoteFiles) -> T): T =
+        private fun <T> remote(block: (RemoteFiles) -> T): T {
+            busyState.post(busy.incrementAndGet() > 0)
+            try {
+                return remoteCall(block)
+            } finally {
+                busyState.post(busy.decrementAndGet() > 0)
+            }
+        }
+
+        private fun <T> remoteCall(block: (RemoteFiles) -> T): T =
             RemoteDocLinks.use(serverId) { f ->
                 try {
                     if (f == null) throw Unreachable(Offline.NO_SERVER)

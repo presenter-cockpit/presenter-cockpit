@@ -500,7 +500,7 @@
     <string name="remote_doc_why_key_invalid">chiave dell\'app da rigenerare nelle impostazioni</string>
     <string name="remote_doc_why_host_key">la chiave del server è cambiata</string>
     <string name="remote_doc_why_no_server">server non più salvato</string>
-    <string name="remote_doc_password_hint">Serve la password di «%1$s»: inseriscila in un\'IDE o in un terminale su quel server, poi tocca di nuovo l\'icona</string>
+    <string name="remote_doc_password_hint">Serve la password di «%1$s»: inseriscila nella barra sopra la pagina</string>
     <string name="remote_doc_offline">Non collegato a «%1$s»: lavori sulla copia del tablet (%2$s)</string>
     <string name="remote_doc_offline_usage">Tocca: riprova il collegamento</string>
     <string name="code_pdf_open_tab">Aperto in una scheda: tocca per passare lì</string>
