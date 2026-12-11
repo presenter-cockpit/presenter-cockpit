@@ -1,0 +1,1 @@
+Fixed a crash at launch when a presentation end time was set before closing the app. A remote PDF without its server shows the same connection bar as remote terminals and IDEs: unlock with the fingerprint, type the password or retry. Closing an IDE or a terminal tab always asks first.

@@ -1,0 +1,1 @@
+Corretto un crash all'avvio quando era impostata l'ora di fine della presentazione. Un PDF remoto senza il suo server mostra la stessa barra di connessione di terminali e IDE remoti: sblocco con l'impronta, password o nuovo tentativo. Chiudere una scheda IDE o terminale chiede sempre conferma.
